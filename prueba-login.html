@@ -127,6 +127,11 @@
 
   <script>
 
+    const URL_SERVIDOR =
+      'https://script.google.com/macros/s/AKfycbzMRrXeJVEmpfSV6nphUMecIcAis7O1VoS1G3dq7g4DapS-8hb7JefiyOCg52fsPAtf9w/exec';
+
+    let enviando = false;
+
     function recibirIdentificacion(respuesta) {
 
       const resultado =
@@ -143,12 +148,59 @@
 
       }
 
+      if (enviando) return;
+
+      enviando = true;
+
       resultado.textContent =
-        'Google devolvió una credencial de identificación. ' +
-        'Prueba inicial completada. ' +
-        'Pendiente de verificar la identidad en el servidor.';
+        'Identificación recibida. ' +
+        'Verificando usuario autorizado...';
+
+      try {
+
+        const formulario =
+          document.createElement('form');
+
+        formulario.method = 'POST';
+
+        formulario.action = URL_SERVIDOR;
+
+        formulario.target = '_self';
+
+        formulario.hidden = true;
+
+        const credencial =
+          document.createElement('input');
+
+        credencial.type = 'hidden';
+
+        credencial.name = 'credential';
+
+        credencial.value = respuesta.credential;
+
+        formulario.appendChild(credencial);
+
+        document.body.appendChild(formulario);
+
+        formulario.submit();
+
+      } catch (error) {
+
+        enviando = false;
+
+        resultado.textContent =
+          'No se pudo conectar con el servidor. ' +
+          'Volvé a intentar.';
+
+      }
 
     }
+
+    window.addEventListener('pageshow', function() {
+
+      enviando = false;
+
+    });
 
   </script>
 
