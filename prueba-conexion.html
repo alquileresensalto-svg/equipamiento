@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Equipamiento - Prueba V4</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f4f7;
+      margin: 0;
+      padding: 20px;
+      color: #24476b;
+    }
+
+    main {
+      max-width: 450px;
+      margin: 40px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 2px 12px #00000015;
+    }
+
+    img {
+      width: 140px;
+      border-radius: 24px;
+    }
+
+    h1 {
+      font-size: 23px;
+    }
+
+    p {
+      color: #666;
+      line-height: 1.5;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: 0;
+      border-radius: 8px;
+      background: #24476b;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .correcto {
+      background: #e0efda;
+      color: #32632b;
+    }
+
+    .error {
+      background: #fce8e6;
+      color: #a33333;
+    }
+
+    .espera {
+      background: #e3edf7;
+      color: #24476b;
+    }
+
+    .pie {
+      margin-top: 25px;
+      font-size: 12px;
+      color: #999;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <main>
+
+    <img src="icono.png"
+         alt="Equipamiento">
+
+    <h1>ALQUILERES EN SALTO</h1>
+
+    <p>GESTIÓN DE EQUIPAMIENTO</p>
+
+    <button id="boton"
+            onclick="comprobarConexion()">
+
+      Comprobar conexión
+
+    </button>
+
+    <div id="resultado"></div>
+
+    <div class="pie">
+
+      PRUEBA DE COMUNICACIÓN V4
+
+    </div>
+
+  </main>
+
+  <script>
+
+    const SERVIDOR =
+      'https://script.google.com/macros/s/AKfycbzMRrXeJVEmpfSV6nphUMecIcAis7O1VoS1G3dq7g4DapS-8hb7JefiyOCg52fsPAtf9w/exec';
+
+    async function comprobarConexion() {
+
+      const resultado =
+        document.getElementById('resultado');
+
+      const boton =
+        document.getElementById('boton');
+
+      boton.disabled = true;
+
+      resultado.className = 'espera';
+
+      resultado.textContent =
+        'Conectando con el servidor...';
+
+      const controlador =
+        new AbortController();
+
+      const limite = setTimeout(
+        () => controlador.abort(),
+        20000
+      );
+
+      try {
+
+        const respuesta = await fetch(
+
+          SERVIDOR +
+          '?vista=conexion_v4&t=' +
+          Date.now(),
+
+          {
+
+            method: 'GET',
+
+            redirect: 'follow',
+
+            credentials: 'omit',
+
+            cache: 'no-store',
+
+            signal: controlador.signal
+
+          }
+
+        );
+
+        if (!respuesta.ok) {
+
+          throw new Error(
+            'Respuesta HTTP: ' +
+            respuesta.status
+          );
+
+        }
+
+        const datos =
+          await respuesta.json();
+
+        if (
+
+          datos.correcto !== true ||
+
+          datos.version !== 'V4'
+
+        ) {
+
+          throw new Error(
+            'Respuesta inesperada del servidor.'
+          );
+
+        }
+
+        resultado.className = 'correcto';
+
+        resultado.textContent =
+
+          'PRUEBA V4 CORRECTA. ' +
+
+          'Comunicación establecida sin salir ' +
+
+          'de la página de EQUIPAMIENTO.';
+
+      } catch (error) {
+
+        resultado.className = 'error';
+
+        resultado.textContent =
+
+          'ERROR DE COMUNICACIÓN: ' +
+
+          error.message;
+
+      } finally {
+
+        clearTimeout(limite);
+
+        boton.disabled = false;
+
+      }
+
+    }
+
+  </script>
+
+</body>
+
+</html>
