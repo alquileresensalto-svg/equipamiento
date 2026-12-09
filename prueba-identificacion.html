@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Equipamiento - Identificación V5</title>
+
+  <script src="https://accounts.google.com/gsi/client"
+          async defer></script>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f4f7;
+      margin: 0;
+      padding: 20px;
+      color: #24476b;
+    }
+
+    main {
+      max-width: 450px;
+      margin: 40px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 2px 12px #00000015;
+    }
+
+    img {
+      width: 140px;
+      border-radius: 24px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 23px;
+    }
+
+    p {
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .identificacion {
+      display: flex;
+      justify-content: center;
+      margin: 25px 0;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .correcto {
+      background: #e0efda;
+      color: #32632b;
+    }
+
+    .error {
+      background: #fce8e6;
+      color: #a33333;
+    }
+
+    .espera {
+      background: #e3edf7;
+      color: #24476b;
+    }
+
+    .pie {
+      margin-top: 25px;
+      font-size: 12px;
+      color: #999;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <main>
+
+    <img src="icono.png"
+         alt="Equipamiento">
+
+    <h1>ALQUILERES EN SALTO</h1>
+
+    <p>GESTIÓN DE EQUIPAMIENTO</p>
+
+    <p>
+      Identificate con tu cuenta de Google.
+    </p>
+
+    <div id="g_id_onload"
+         data-client_id="209274470189-6foj1df9mdu0qhalq5l0446mephgagqc.apps.googleusercontent.com"
+         data-callback="recibirIdentificacion"
+         data-auto_prompt="false">
+    </div>
+
+    <div class="identificacion">
+
+      <div class="g_id_signin"
+           data-type="standard"
+           data-theme="outline"
+           data-size="large"
+           data-text="continue_with"
+           data-shape="rectangular"
+           data-logo_alignment="left">
+      </div>
+
+    </div>
+
+    <div id="resultado" hidden></div>
+
+    <div class="pie">
+
+      PRUEBA DE IDENTIFICACIÓN V5
+
+      <br>
+
+      Sistema de uso exclusivo del personal autorizado.
+
+    </div>
+
+  </main>
+
+  <script>
+
+    const SERVIDOR =
+      'https://script.google.com/macros/s/AKfycbzMRrXeJVEmpfSV6nphUMecIcAis7O1VoS1G3dq7g4DapS-8hb7JefiyOCg52fsPAtf9w/exec';
+
+    let verificando = false;
+
+    async function recibirIdentificacion(respuesta) {
+
+      if (verificando) return;
+
+      const resultado =
+        document.getElementById('resultado');
+
+      resultado.hidden = false;
+
+      if (!respuesta || !respuesta.credential) {
+
+        resultado.className = 'error';
+
+        resultado.textContent =
+          'No se recibió la identificación.';
+
+        return;
+
+      }
+
+      verificando = true;
+
+      resultado.className = 'espera';
+
+      resultado.textContent =
+        'Verificando identidad y autorización...';
+
+      const controlador =
+        new AbortController();
+
+      const limite = setTimeout(
+        () => controlador.abort(),
+        30000
+      );
+
+      try {
+
+        const datos =
+          new URLSearchParams();
+
+        datos.set(
+          'accion',
+          'identificacion_v5'
+        );
+
+        datos.set(
+          'credential',
+          respuesta.credential
+        );
+
+        const solicitud = await fetch(
+
+          SERVIDOR,
+
+          {
+
+            method: 'POST',
+
+            body: datos,
+
+            credentials: 'omit',
+
+            redirect: 'follow',
+
+            signal: controlador.signal
+
+          }
+
+        );
+
+        if (!solicitud.ok) {
+
+          throw new Error(
+            'Respuesta HTTP: ' +
+            solicitud.status
+          );
+
+        }
+
+        const verificacion =
+          await solicitud.json();
+
+        if (verificacion.correcto === true) {
+
+          resultado.className = 'correcto';
+
+          resultado.textContent =
+
+            'PRUEBA V5 CORRECTA. ' +
+
+            'Identidad verificada y usuario ACTIVO en ACCESOS. ' +
+
+            'No fue necesario abandonar EQUIPAMIENTO.';
+
+        } else {
+
+          resultado.className = 'error';
+
+          resultado.textContent =
+
+            verificacion.mensaje ||
+
+            'No se pudo verificar el acceso.';
+
+        }
+
+      } catch (error) {
+
+        resultado.className = 'error';
+
+        resultado.textContent =
+
+          'ERROR DE COMUNICACIÓN: ' +
+
+          error.message;
+
+      } finally {
+
+        clearTimeout(limite);
+
+        verificando = false;
+
+      }
+
+    }
+
+  </script>
+
+</body>
+
+</html>
