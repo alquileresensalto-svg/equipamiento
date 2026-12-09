@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Equipamiento - Prueba de acceso</title>
+
+  <script src="https://accounts.google.com/gsi/client"
+          async defer></script>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f4f7;
+      margin: 0;
+      padding: 20px;
+      color: #263442;
+    }
+
+    .tarjeta {
+      max-width: 450px;
+      margin: 40px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 3px 15px #00000015;
+    }
+
+    .logo {
+      width: 140px;
+      border-radius: 24px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      color: #24476b;
+      font-size: 23px;
+    }
+
+    p {
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .identificacion {
+      display: flex;
+      justify-content: center;
+      margin: 25px 0;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      background: #e3edf7;
+      overflow-wrap: anywhere;
+    }
+
+    .pie {
+      font-size: 12px;
+      color: #999;
+      margin-top: 25px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="tarjeta">
+
+    <img src="icono.png"
+         class="logo"
+         alt="Equipamiento">
+
+    <h1>ALQUILERES EN SALTO</h1>
+
+    <p>GESTIÓN DE EQUIPAMIENTO</p>
+
+    <p>
+      Identificate con tu cuenta de Google.
+    </p>
+
+    <div id="g_id_onload"
+         data-client_id="209274470189-6foj1df9mdu0qhalq5l0446mephgagqc.apps.googleusercontent.com"
+         data-callback="recibirIdentificacion"
+         data-auto_prompt="false">
+    </div>
+
+    <div class="identificacion">
+
+      <div class="g_id_signin"
+           data-type="standard"
+           data-theme="outline"
+           data-size="large"
+           data-text="continue_with"
+           data-shape="rectangular"
+           data-logo_alignment="left">
+      </div>
+
+    </div>
+
+    <div id="resultado" hidden></div>
+
+    <div class="pie">
+      PRUEBA DE IDENTIFICACIÓN
+      <br>
+      Sistema de uso exclusivo del personal autorizado.
+    </div>
+
+  </div>
+
+  <script>
+
+    function recibirIdentificacion(respuesta) {
+
+      const resultado =
+        document.getElementById('resultado');
+
+      resultado.hidden = false;
+
+      if (!respuesta || !respuesta.credential) {
+
+        resultado.textContent =
+          'No se recibió la identificación de Google.';
+
+        return;
+
+      }
+
+      resultado.textContent =
+        'Google devolvió una credencial de identificación. ' +
+        'Prueba inicial completada. ' +
+        'Pendiente de verificar la identidad en el servidor.';
+
+    }
+
+  </script>
+
+</body>
+</html>
